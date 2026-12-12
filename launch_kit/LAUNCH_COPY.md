@@ -5,10 +5,10 @@ Zero spam. Adapt each snippet authentically to real discussions and community ru
 ---
 
 ## 1. Hacker News (`Show HN: ScopeCraft`)
-> Note: Submit the working ScopeCraft application (`https://scopecraft-sow.vercel.app`), never the Hub landing page, per HN Show HN rules.
+> Note: Submit the working ScopeCraft application (`https://scopecraft-sow-64z.pages.dev`), never the Hub landing page, per HN Show HN rules.
 
 - **Title:** `Show HN: ScopeCraft – A browser-based SOW and scope protection tool`
-- **URL:** `https://scopecraft-sow.vercel.app`
+- **URL:** `https://scopecraft-sow-64z.pages.dev`
 - **Maker Comment:**
   > Hey HN — I built ScopeCraft so independent developers, designers, and small studios can build structured Statements of Work, check for missing guardrails (like vague deliverables or unlimited revisions), and export a clean US Letter PDF directly in the browser without creating an account.
   >
@@ -26,14 +26,14 @@ Zero spam. Adapt each snippet authentically to real discussions and community ru
   > 2. Catch scope creep & export structured SOWs (ScopeCraft)
   > 3. Follow up on overdue invoices cleanly (InvoiceFollowUp)
   >
-  > Free to run right in your browser, no signup required -> https://craftapp-hub.vercel.app/?from=x
+  > Free to run right in your browser, no signup required -> https://craftapp-hub.pages.dev/?from=x
 
 - **Tweet 2 (Live Demo / Pain Hook):**
   > Most freelance margin loss happens in two spots:
   > - Quoting flat hours without admin buffer or margin
   > - Leaving out explicit "Not Included" boundaries until a client asks for "one quick tweak"
   >
-  > ScopeCraft's 60s audit flags missing clauses and exports a clean Change Order PDF: https://craftapp-hub.vercel.app/?tool=audit&from=x
+  > ScopeCraft's 60s audit flags missing clauses and exports a clean Change Order PDF: https://craftapp-hub.pages.dev/?tool=audit&from=x
 
 - **Tweet 3 (Question / Discussion):**
   > Honest question for freelancers and agency owners: which has cost you more over the past year—underpricing upfront quotes, or poorly defined project scope?
@@ -56,7 +56,7 @@ Zero spam. Adapt each snippet authentically to real discussions and community ru
 ## 4. Indie Hackers — Zero-Budget Architecture Post
 - **Title:** `Shipping 3 client-side micro-tools with $0 infra, no database, and 65 SEO pages`
 - **Outline / Honest Facts (no fabricated metrics):**
-  - **Portfolio:** RateCraft (`ratecraft-app.vercel.app`), ScopeCraft (`scopecraft-sow.vercel.app`), CraftApp Hub + InvoiceFollowUp (`craftapp-hub.vercel.app`).
+  - **Portfolio:** RateCraft (`ratecraft-app.pages.dev`), ScopeCraft (`scopecraft-sow-64z.pages.dev`), CraftApp Hub + InvoiceFollowUp (`craftapp-hub.pages.dev`).
   - **Why `$0` infra:** Next.js 15 static/SSG pages on Vercel + client-side `jspdf` + localStorage + SHA-256 client/edge license allowlists.
   - **Honest distribution bet:** 65 targeted US long-tail SEO guides + clean GitHub open repos + short-form video hooks pointing to a query-routed bio hub (`/?tool=audit&from=tiktok`) + Product Hunt launch (`scopecraft-2`).
   - **Checkout:** Direct PayPal passes (`$12` 30-day, `$59`/`$79` 365-day, `$99` All-Access Bundle) with zero surprise auto-renewals until checkout volume justifies Payhip automation.

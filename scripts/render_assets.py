@@ -44,7 +44,7 @@ h1{font-family:'Instrument Serif',Georgia,serif;font-size:60px;line-height:1.05;
     <h1>Price the project cleanly. Lock the scope.</h1>
     <p class="sub">Zero-signup US Letter PDF tools for independent consultants and boutique agencies: RateCraft 3-tier quotes + ScopeCraft SOW &amp; Change Orders.</p>
   </div>
-  <div class="pills"><span class="pill acc">craftapp-hub.vercel.app</span><span class="pill">60 SEO Guides</span><span class="pill">Free US Letter PDF</span></div>
+  <div class="pills"><span class="pill acc">craftapp-hub.pages.dev</span><span class="pill">60 SEO Guides</span><span class="pill">Free US Letter PDF</span></div>
 </div>
 <div class="right">
   <div class="step">
@@ -85,7 +85,7 @@ def vslide(eyebrow: str, headline: str, sub: str, pill: str, shot: str = "", war
       <p style="font-size:38px;line-height:1.38;color:#5A606B">{sub}</p>
       {img}
     </div>
-    <div style="background:#0F5C4A;color:#fff;border-radius:16px;padding:26px 32px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:26px;font-weight:600">craftapp-hub.vercel.app</div>
+    <div style="background:#0F5C4A;color:#fff;border-radius:16px;padding:26px 32px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:26px;font-weight:600">craftapp-hub.pages.dev</div>
     </body></html>"""
 
 
@@ -186,7 +186,7 @@ render_mp4(
             vslide(
                 "FREE LINK IN BIO",
                 "InvoiceFollowUp is 100% free. Zero signup.",
-                "Tap link in bio -> craftapp-hub.vercel.app/?tool=invoice",
+                "Tap link in bio -> craftapp-hub.pages.dev/?tool=invoice",
                 "FREE TOOL IN BIO",
             ),
             3.5,
@@ -231,7 +231,7 @@ render_mp4(
             vslide(
                 "FREE LINK IN BIO",
                 "Both tools are free. Zero signup.",
-                "Open craftapp-hub.vercel.app from our bio to launch RateCraft & ScopeCraft.",
+                "Open craftapp-hub.pages.dev from our bio to launch RateCraft & ScopeCraft.",
                 "CRAFTAPP STUDIO",
             ),
             3.5,

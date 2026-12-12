@@ -1,6 +1,6 @@
 # Auto-Delivery Upgrade Guide (Manual PayPal -> Automated 24/7 Keys)
 
-Right now, all Pro checkout buttons in `src/config/billing.ts` route cleanly to `https://paypal.me/craftappstudio/<PRICE>USD` with zero recurring fees or external SaaS cost, and buyers receive their key(s) by email within 24 hours.
+Right now, all Pro checkout buttons in `src/config/billing.ts` route cleanly to `PayPal IPN (_xclick -> matiascorrea2024@gmail.com via storedoctor.storedoctor-ai.workers.dev/api/paypal-ipn)` with zero recurring fees or external SaaS cost, and buyers receive their key(s) by email within 24 hours.
 
 Once sales volume picks up, switch to **100% instant 24/7 automated license delivery** in 3 steps—with zero code rewrite:
 

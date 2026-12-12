@@ -3,7 +3,7 @@ import os
 import sys
 from playwright.sync_api import sync_playwright
 
-BASE_URL = sys.argv[1] if len(sys.argv) > 1 else "https://craftapp-hub.vercel.app"
+BASE_URL = sys.argv[1] if len(sys.argv) > 1 else "https://craftapp-hub.pages.dev"
 OUT_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "audit_screenshots")
 os.makedirs(OUT_DIR, exist_ok=True)
 
@@ -56,7 +56,7 @@ def main():
         # Capture updated home & invoice studio
         page.goto(BASE_URL, wait_until="networkidle")
         page.screenshot(path=os.path.join(OUT_DIR, "desktop_home.png"), full_page=False)
-        paypal_links = page.locator("a[href^='https://paypal.me/craftappstudio/']")
+        paypal_links = page.locator("a[href^='https://www.paypal.com/cgi-bin/webscr']")
         report["paypal_hrefs"] = [
             paypal_links.nth(i).get_attribute("href")
             for i in range(paypal_links.count())

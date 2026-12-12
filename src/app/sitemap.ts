@@ -2,6 +2,8 @@ import type { MetadataRoute } from "next";
 import { HUB_SITE_URL } from "@/config/tools";
 import { INVOICE_GUIDE_PAGES } from "@/data/invoiceFollowUp";
 
+export const dynamic = "force-static";
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
   const baseRoutes: MetadataRoute.Sitemap = [

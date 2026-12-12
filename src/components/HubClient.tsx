@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { track } from "@vercel/analytics";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -16,8 +15,18 @@ import {
   Sparkles,
   TrendingUp,
 } from "lucide-react";
-import { HUB_PLANS, PAYPAL_BASE_URL } from "@/config/billing";
 import {
+  HUB_PLANS,
+  PAYPAL_RECEIVER_EMAIL,
+  SUPPORTED_CURRENCIES,
+  buildPayPalCheckoutUrl,
+  buildPayoneerInvoiceUrl,
+  formatLocalizedPrice,
+  type SupportedCurrency,
+} from "@/config/billing";
+import {
+  RATECRAFT_SITE_URL,
+  SCOPECRAFT_SITE_URL,
   STUDIO_TOOLS,
   buildTrackedUrl,
   resolveHighlightedTool,
@@ -56,6 +65,7 @@ export function HubClient() {
       ? "scope"
       : "rate"
   );
+  const [currency, setCurrency] = useState<SupportedCurrency>("USD");
 
   const rateTool = STUDIO_TOOLS.find((t) => t.key === "rate")!;
   const auditTool = STUDIO_TOOLS.find((t) => t.key === "audit")!;
@@ -65,20 +75,12 @@ export function HubClient() {
   const bundlePlan = HUB_PLANS.find((p) => p.id === "bundle-365")!;
   const singlePlans = HUB_PLANS.filter((p) => p.id !== "bundle-365");
 
-  const handleToolClick = (toolName: string, targetUrl: string) => {
-    track("hub_tool_launch", {
-      tool: toolName,
-      source: sourceSlug,
-      target: targetUrl,
-    });
+  const handleToolClick = (_toolName: string, _targetUrl: string) => {
+    // Client-side navigation
   };
 
-  const handleCheckoutClick = (planId: string, priceUsd: number) => {
-    track("hub_paypal_click", {
-      plan: planId,
-      price_usd: priceUsd,
-      source: sourceSlug,
-    });
+  const handleCheckoutClick = (_planId: string, _priceUsd: number) => {
+    // PayPal IPN handles verification server-side via StoreDoctor
   };
 
   return (
@@ -701,7 +703,7 @@ export function HubClient() {
               <div className="flex flex-wrap gap-2.5 shrink-0">
                 <a
                   href={buildTrackedUrl(
-                    "https://ratecraft-app.vercel.app/rates",
+                    `${RATECRAFT_SITE_URL}/rates`,
                     sourceSlug,
                     "library_strip"
                   )}
@@ -712,7 +714,7 @@ export function HubClient() {
                 </a>
                 <a
                   href={buildTrackedUrl(
-                    "https://scopecraft-sow.vercel.app/templates",
+                    `${SCOPECRAFT_SITE_URL}/templates`,
                     sourceSlug,
                     "library_strip"
                   )}
@@ -738,7 +740,7 @@ export function HubClient() {
           id="pro-passes"
           className="max-w-[1200px] mx-auto px-4 sm:px-6 py-16"
         >
-          <div className="max-w-2xl mb-10">
+          <div className="max-w-3xl mb-10">
             <span className="font-mono text-xs uppercase tracking-widest text-emerald-600 font-semibold">
               Transparent One-Time Passes
             </span>
@@ -746,8 +748,33 @@ export function HubClient() {
               Everything you need from quote to scope protection.
             </h2>
             <p className="text-sm sm:text-base text-slate-600 mt-2">
-              Pay once via PayPal and keep working without automatic renewals. One clean client deal pays for an entire year. InvoiceFollowUp stays 100% free.
+              Pay once via PayPal (10 currencies supported) or request a Payoneer USD ACH B2B invoice—no automatic renewals. InvoiceFollowUp stays 100% free.
             </p>
+
+            {/* 10-Currency Checkout Selector */}
+            <div className="mt-5 flex flex-wrap items-center gap-2" role="group" aria-label="Checkout currency selector">
+              <span className="text-xs font-mono uppercase tracking-wider text-slate-500 mr-1">
+                Currency:
+              </span>
+              {SUPPORTED_CURRENCIES.map((cur) => {
+                const active = currency === cur;
+                return (
+                  <button
+                    key={cur}
+                    type="button"
+                    onClick={() => setCurrency(cur)}
+                    aria-pressed={active}
+                    className={`px-3 py-1.5 rounded-full text-xs font-mono font-semibold border transition-colors ${
+                      active
+                        ? "bg-slate-900 text-white border-slate-900"
+                        : "bg-white text-slate-700 border-slate-200 hover:border-slate-400"
+                    }`}
+                  >
+                    {cur}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {/* Spotlight All-Access Obsidian Card + 3 Single Passes */}
@@ -776,10 +803,10 @@ export function HubClient() {
 
                 <div className="mt-5 flex items-baseline gap-2.5">
                   <span className="font-mono text-4xl sm:text-5xl font-bold text-white tabular-nums">
-                    ${bundlePlan.priceUsd}
+                    {formatLocalizedPrice(bundlePlan.priceUsd, currency)}
                   </span>
                   <span className="text-xs text-slate-400 font-mono">
-                    USD • {bundlePlan.billingCycle}
+                    {currency} • {bundlePlan.billingCycle}
                   </span>
                 </div>
 
@@ -796,9 +823,9 @@ export function HubClient() {
                 </ul>
               </div>
 
-              <div className="mt-7 pt-5 border-t border-white/10">
+              <div className="mt-7 pt-5 border-t border-white/10 space-y-2.5">
                 <a
-                  href={bundlePlan.checkoutUrl}
+                  href={buildPayPalCheckoutUrl(bundlePlan.priceUsd, currency, bundlePlan.id, bundlePlan.name)}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() =>
@@ -806,10 +833,17 @@ export function HubClient() {
                   }
                   className="w-full inline-flex items-center justify-center gap-2 min-h-[48px] px-5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#031F16] text-sm font-semibold transition-colors"
                 >
-                  <span>Pay ${bundlePlan.priceUsd} USD via PayPal</span>
+                  <span>Pay {formatLocalizedPrice(bundlePlan.priceUsd, currency)} {currency} via PayPal</span>
                   <ArrowUpRight className="w-4 h-4 shrink-0" />
                 </a>
-                <p className="mt-3 text-[11px] text-slate-300 leading-relaxed">
+                <a
+                  href={buildPayoneerInvoiceUrl(bundlePlan.name, bundlePlan.priceUsd)}
+                  className="w-full inline-flex items-center justify-center gap-2 min-h-[42px] px-4 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs font-medium transition-colors"
+                >
+                  <Mail className="w-3.5 h-3.5 shrink-0" />
+                  <span>Payoneer USD ACH (XX-1737) / B2B Invoice</span>
+                </a>
+                <p className="pt-1 text-[11px] text-slate-300 leading-relaxed">
                   {bundlePlan.paypalNoteHint}
                 </p>
               </div>
@@ -828,10 +862,10 @@ export function HubClient() {
                         {plan.name}
                       </h3>
                       <span className="font-mono text-2xl font-bold text-slate-900 tabular-nums">
-                        ${plan.priceUsd}
+                        {formatLocalizedPrice(plan.priceUsd, currency)}
                       </span>
                       <span className="font-mono text-xs text-slate-500">
-                        USD · {plan.billingCycle}
+                        {currency} · {plan.billingCycle}
                       </span>
                     </div>
                     <p className="text-xs text-slate-500 mt-1">{plan.subtitle}</p>
@@ -851,16 +885,23 @@ export function HubClient() {
                     </p>
                   </div>
 
-                  <div className="sm:w-52 shrink-0">
+                  <div className="sm:w-56 shrink-0 space-y-2">
                     <a
-                      href={plan.checkoutUrl}
+                      href={buildPayPalCheckoutUrl(plan.priceUsd, currency, plan.id, plan.name)}
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => handleCheckoutClick(plan.id, plan.priceUsd)}
                       className="w-full inline-flex items-center justify-center gap-2 min-h-[46px] px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium transition-colors"
                     >
-                      <span>Pay ${plan.priceUsd} USD via PayPal</span>
+                      <span>Pay {formatLocalizedPrice(plan.priceUsd, currency)} {currency}</span>
                       <ArrowUpRight className="w-4 h-4 shrink-0" />
+                    </a>
+                    <a
+                      href={buildPayoneerInvoiceUrl(plan.name, plan.priceUsd)}
+                      className="w-full inline-flex items-center justify-center gap-1.5 min-h-[38px] px-3 rounded-xl border border-slate-200 hover:border-slate-400 text-slate-700 text-[11px] font-medium transition-colors"
+                    >
+                      <Mail className="w-3 h-3 shrink-0" />
+                      <span>Payoneer USD ACH Invoice</span>
                     </a>
                   </div>
                 </div>
@@ -868,18 +909,19 @@ export function HubClient() {
             </div>
           </div>
 
-          <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-600 leading-relaxed">
-            <strong className="text-slate-900 font-semibold">Direct PayPal Checkout:</strong>{" "}
-            Every pass routes straight to{" "}
+          <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-600 leading-relaxed flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <strong className="text-slate-900 font-semibold">Verified Multi-Currency PayPal IPN &amp; Payoneer B2B:</strong>{" "}
+              Payments settle directly to{" "}
+              <span className="font-mono text-slate-900 font-medium">{PAYPAL_RECEIVER_EMAIL}</span>{" "}
+              across 10 currencies with instant StoreDoctor IPN verification. Keys are emailed within 24 hours with zero recurring traps.
+            </div>
             <a
-              href={PAYPAL_BASE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline text-slate-900 font-medium"
+              href={buildPayoneerInvoiceUrl("CraftApp Studio Custom B2B Pass", 99)}
+              className="shrink-0 underline text-slate-900 font-medium"
             >
-              paypal.me/craftappstudio
+              Request Payoneer USD ACH (XX-1737) Invoice
             </a>
-            . Keys are manually verified and emailed within 24 hours with zero recurring subscription traps.
           </div>
         </section>
       </main>
@@ -901,7 +943,7 @@ export function HubClient() {
 
           <div className="flex flex-wrap items-center gap-5 text-xs text-slate-300">
             <a
-              href="https://ratecraft-app.vercel.app"
+              href={RATECRAFT_SITE_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="hover:text-white py-1"
@@ -909,7 +951,7 @@ export function HubClient() {
               RateCraft
             </a>
             <a
-              href="https://scopecraft-sow.vercel.app"
+              href={SCOPECRAFT_SITE_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="hover:text-white py-1"

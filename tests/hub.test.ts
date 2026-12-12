@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { HUB_PLANS, PAYPAL_BASE_URL, buildPayPalCheckoutUrl } from "@/config/billing";
+import {
+  HUB_PLANS,
+  PAYPAL_IPN_URL,
+  PAYPAL_RECEIVER_EMAIL,
+  PAYPAL_WEB_URL,
+  SUPPORTED_CURRENCIES,
+  buildPayPalCheckoutUrl,
+  buildPayoneerInvoiceUrl,
+} from "@/config/billing";
 import {
   STUDIO_TOOLS,
   buildTrackedUrl,
@@ -12,17 +20,34 @@ import {
   generateInvoiceReminder,
 } from "@/data/invoiceFollowUp";
 
-describe("CraftApp Hub billing & PayPal routing", () => {
-  it("routes all paid passes strictly to paypal.me/craftappstudio and never Mercado Pago", () => {
-    expect(PAYPAL_BASE_URL).toBe("https://paypal.me/craftappstudio");
-    expect(buildPayPalCheckoutUrl(99)).toBe("https://paypal.me/craftappstudio/99USD");
+describe("CraftApp Hub billing & PayPal IPN routing", () => {
+  it("routes all paid passes to matiascorrea2024@gmail.com with StoreDoctor IPN and 10 currencies", () => {
+    expect(PAYPAL_WEB_URL).toBe("https://www.paypal.com/cgi-bin/webscr");
+    expect(PAYPAL_RECEIVER_EMAIL).toBe("matiascorrea2024@gmail.com");
+    expect(PAYPAL_IPN_URL).toBe("https://storedoctor.storedoctor-ai.workers.dev/api/paypal-ipn");
+    expect(SUPPORTED_CURRENCIES).toEqual(["USD", "EUR", "GBP", "CAD", "AUD", "MXN", "CHF", "SEK", "DKK", "PLN"]);
+
+    const eurUrl = new URL(buildPayPalCheckoutUrl(99, "EUR", "bundle-365", "Bundle"));
+    expect(eurUrl.origin + eurUrl.pathname).toBe("https://www.paypal.com/cgi-bin/webscr");
+    expect(eurUrl.searchParams.get("business")).toBe("matiascorrea2024@gmail.com");
+    expect(eurUrl.searchParams.get("currency_code")).toBe("EUR");
+    expect(eurUrl.searchParams.get("amount")).toBe("89.00");
+    expect(eurUrl.searchParams.get("notify_url")).toBe(PAYPAL_IPN_URL);
+    expect(eurUrl.searchParams.get("custom")).toBe("craftapp-hub|bundle-365|craftapp-hub.pages.dev");
+    expect(eurUrl.searchParams.get("return")).toBe("https://craftapp-hub.pages.dev?paid=1");
 
     for (const plan of HUB_PLANS) {
-      expect(plan.checkoutUrl.startsWith("https://paypal.me/craftappstudio/")).toBe(true);
-      expect(plan.checkoutUrl.endsWith("USD")).toBe(true);
+      const parsed = new URL(plan.checkoutUrl);
+      expect(parsed.origin + parsed.pathname).toBe("https://www.paypal.com/cgi-bin/webscr");
+      expect(parsed.searchParams.get("business")).toBe("matiascorrea2024@gmail.com");
+      expect(parsed.searchParams.get("notify_url")).toBe(PAYPAL_IPN_URL);
       expect(plan.checkoutUrl.toLowerCase()).not.toContain("mercado");
       expect(plan.paypalNoteHint.length).toBeGreaterThan(20);
     }
+
+    const payoneerHref = buildPayoneerInvoiceUrl("All-Access Studio Bundle", 99);
+    expect(payoneerHref.startsWith("mailto:matiascorrea2024@gmail.com?")).toBe(true);
+    expect(decodeURIComponent(payoneerHref)).toContain("Payoneer USD ACH (XX-1737)");
   });
 });
 
@@ -44,7 +69,7 @@ describe("CraftApp Hub query-param routing & UTM tracking", () => {
 
     const tracked = buildTrackedUrl(STUDIO_TOOLS[0].baseUrl, "TikTok");
     const parsed = new URL(tracked);
-    expect(parsed.origin).toBe("https://ratecraft-app.vercel.app");
+    expect(parsed.origin).toBe("https://ratecraft-app.pages.dev");
     expect(parsed.searchParams.get("utm_source")).toBe("tiktok");
     expect(parsed.searchParams.get("utm_medium")).toBe("bio_hub");
     expect(parsed.searchParams.get("utm_campaign")).toBe("craftapp_studio");

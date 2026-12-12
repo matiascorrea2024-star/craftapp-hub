@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { track } from "@vercel/analytics";
 import {
   ArrowLeft,
   ArrowRight,
@@ -65,12 +64,6 @@ export function InvoiceFollowUpStudio() {
         : generated.body;
     await navigator.clipboard.writeText(payload);
     setCopiedMode(mode);
-    track("invoice_followup_copy", {
-      mode,
-      tone: input.tone,
-      stage: input.stage,
-      days_overdue: input.daysOverdue,
-    });
     window.setTimeout(() => setCopiedMode(null), 2000);
   };
 
@@ -539,7 +532,7 @@ export function InvoiceFollowUpStudio() {
 
           <div className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3">
             <a
-              href="https://scopecraft-sow.vercel.app/?utm_source=invoice_followup&utm_medium=bridge"
+              href="https://scopecraft-sow-64z.pages.dev/?utm_source=invoice_followup&utm_medium=bridge"
               target="_blank"
               rel="noopener noreferrer"
               className="bg-white/[0.04] border border-white/10 hover:border-emerald-400/50 rounded-xl p-4 flex flex-col justify-between transition-colors"
@@ -557,7 +550,7 @@ export function InvoiceFollowUpStudio() {
             </a>
 
             <a
-              href="https://ratecraft-app.vercel.app/?utm_source=invoice_followup&utm_medium=bridge"
+              href="https://ratecraft-app.pages.dev/?utm_source=invoice_followup&utm_medium=bridge"
               target="_blank"
               rel="noopener noreferrer"
               className="bg-white/[0.04] border border-white/10 hover:border-emerald-400/50 rounded-xl p-4 flex flex-col justify-between transition-colors"

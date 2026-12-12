@@ -1,5 +1,7 @@
-export const HUB_SITE_URL = "https://craftapp-hub.vercel.app";
+export const HUB_SITE_URL = "https://craftapp-hub.pages.dev";
 export const HUB_SITE_NAME = "CraftApp Studio";
+export const RATECRAFT_SITE_URL = "https://ratecraft-app.pages.dev";
+export const SCOPECRAFT_SITE_URL = "https://scopecraft-sow-64z.pages.dev";
 
 export type ToolKey = "rate" | "audit" | "scope" | "invoice";
 
@@ -28,10 +30,10 @@ export const STUDIO_TOOLS: StudioTool[] = [
     tagline: "Stop quoting naive hourly rates. Send 3-tier proposal PDFs in 30s.",
     description:
       "Accounts for admin buffer, project complexity, and margin automatically, then formats Core, Recommended, and Priority packages on US Letter.",
-    baseUrl: "https://ratecraft-app.vercel.app",
+    baseUrl: "https://ratecraft-app.pages.dev",
     ctaLabel: "Open RateCraft Quote Studio",
     secondaryLabel: "Browse 30 Rate Guides",
-    secondaryUrl: "https://ratecraft-app.vercel.app/rates",
+    secondaryUrl: "https://ratecraft-app.pages.dev/rates",
     highlights: [
       "Free instant quote PDF with no signup",
       "Transparent step-by-step price formula",
@@ -47,10 +49,10 @@ export const STUDIO_TOOLS: StudioTool[] = [
     tagline: "Find missing exclusions and revision caps before kickoff.",
     description:
       "Score any proposal on a transparent 100-point rubric and auto-insert missing protection clauses like revision limits, out-of-scope rules, and cancellation notice terms.",
-    baseUrl: "https://scopecraft-sow.vercel.app/audit",
+    baseUrl: "https://scopecraft-sow-64z.pages.dev/audit",
     ctaLabel: "Run Free 60s Scope Check",
     secondaryLabel: "View Live Client SOW Preview",
-    secondaryUrl: "https://scopecraft-sow.vercel.app/view",
+    secondaryUrl: "https://scopecraft-sow-64z.pages.dev/view",
     highlights: [
       "Flags vague deliverables immediately",
       "1-click fixes raise score toward 100/100",
@@ -66,10 +68,10 @@ export const STUDIO_TOOLS: StudioTool[] = [
     tagline: "Turn approved quotes into clear deliverables, exclusions, and paid add-ons.",
     description:
       "Clear, professionally structured SOWs with explicit deliverables, exclusions, and Change Order PDFs when clients ask for extras—plus read-only share links.",
-    baseUrl: "https://scopecraft-sow.vercel.app",
+    baseUrl: "https://scopecraft-sow-64z.pages.dev",
     ctaLabel: "Open ScopeCraft SOW Builder",
     secondaryLabel: "Browse 30 Industry Templates",
-    secondaryUrl: "https://scopecraft-sow.vercel.app/templates",
+    secondaryUrl: "https://scopecraft-sow-64z.pages.dev/templates",
     highlights: [
       "SOW + Change Order mode in one workbench",
       "No account or credit card required to export",
