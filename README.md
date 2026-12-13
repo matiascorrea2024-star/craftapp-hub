@@ -18,5 +18,10 @@ A fast, zero-signup freelance workflow suite built for US independent consultant
 - **Transparent Optional Pro Passes:** One-time PayPal Pro licenses (`$12` 30-day, `$59` RateCraft 365d, `$79` ScopeCraft 365d, or `$99` All-Access Bundle covering both Pro studios for 365 days) with clear delivery notes and zero auto-renewals.
 
 ## Stack & Verification
-- Next.js 15 App Router, TypeScript, Tailwind CSS, Lucide Icons, `@vercel/analytics`
+- Next.js 15 App Router, TypeScript, Tailwind CSS, Lucide Icons (Static Export on Cloudflare Pages)
 - Vitest unit tests (`tests/hub.test.ts`) + Playwright headless desktop/mobile E2E checks (`scripts/audit_live.py`)
+
+## Connected LunaStudio Ecosystem
+- **Chargeback Evidence Builder:** [DisputeKit](https://disputekit-app.pages.dev/?utm_source=github&utm_medium=readme&utm_campaign=m3_ecosystem)
+- **Shopify GMC / GEO / EU EAA Turnkey Sprint ($0 Upfront):** [StoreDoctor Sprint](https://storedoctor.storedoctor-ai.workers.dev/sprint?utm_source=github&utm_medium=readme&utm_campaign=m3_ecosystem)
+- **Payoneer Excel Systems & Kits:** [Contra Profile](https://contra.com/matias_correa_rnw0nibm?utm_source=github&utm_medium=readme&utm_campaign=m3_ecosystem) · [LumaGoods Bookkeeping ($19)](https://lumagoods.store/products/freelancer-bookkeeping-tax-prep-system-2027?utm_source=github&utm_medium=readme&utm_campaign=m3_ecosystem)
