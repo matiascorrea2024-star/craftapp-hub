@@ -1,8 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -50,22 +49,29 @@ function ToolIcon({
 }
 
 export function HubClient() {
-  const searchParams = useSearchParams();
-  const toolParam = searchParams.get("tool");
-  const fromParam = searchParams.get("from");
+  const [toolParam, setToolParam] = useState<string | null>(null);
+  const [fromParam, setFromParam] = useState<string | null>(null);
 
   const highlightedTool = resolveHighlightedTool(toolParam);
   const sourceLabel = resolveSourceLabel(fromParam);
   const sourceSlug = (fromParam || "craftapp_hub").trim().toLowerCase();
 
-  const [previewTab, setPreviewTab] = useState<HeroPreviewTab>(
-    highlightedTool?.key === "invoice"
-      ? "invoice"
-      : highlightedTool?.key === "audit" || highlightedTool?.key === "scope"
-      ? "scope"
-      : "rate"
-  );
+  const [previewTab, setPreviewTab] = useState<HeroPreviewTab>("rate");
   const [currency, setCurrency] = useState<SupportedCurrency>("USD");
+
+  useEffect(() => {
+    const sp = new URLSearchParams(window.location.search);
+    const t = sp.get("tool");
+    const f = sp.get("from");
+    setToolParam(t);
+    setFromParam(f);
+    const matched = resolveHighlightedTool(t);
+    if (matched?.key === "invoice") {
+      setPreviewTab("invoice");
+    } else if (matched?.key === "audit" || matched?.key === "scope") {
+      setPreviewTab("scope");
+    }
+  }, []);
 
   const rateTool = STUDIO_TOOLS.find((t) => t.key === "rate")!;
   const auditTool = STUDIO_TOOLS.find((t) => t.key === "audit")!;
@@ -837,7 +843,7 @@ export function HubClient() {
                   <ArrowUpRight className="w-4 h-4 shrink-0" />
                 </a>
                 <a
-                  href={buildPayoneerInvoiceUrl(bundlePlan.name, bundlePlan.priceUsd)}
+                  href={buildPayoneerInvoiceUrl(bundlePlan.name, bundlePlan.priceUsd, currency)}
                   className="w-full inline-flex items-center justify-center gap-2 min-h-[42px] px-4 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs font-medium transition-colors"
                 >
                   <Mail className="w-3.5 h-3.5 shrink-0" />
@@ -897,7 +903,7 @@ export function HubClient() {
                       <ArrowUpRight className="w-4 h-4 shrink-0" />
                     </a>
                     <a
-                      href={buildPayoneerInvoiceUrl(plan.name, plan.priceUsd)}
+                      href={buildPayoneerInvoiceUrl(plan.name, plan.priceUsd, currency)}
                       className="w-full inline-flex items-center justify-center gap-1.5 min-h-[38px] px-3 rounded-xl border border-slate-200 hover:border-slate-400 text-slate-700 text-[11px] font-medium transition-colors"
                     >
                       <Mail className="w-3 h-3 shrink-0" />
@@ -917,7 +923,7 @@ export function HubClient() {
               across 10 currencies with instant StoreDoctor IPN verification. Keys are emailed within 24 hours with zero recurring traps.
             </div>
             <a
-              href={buildPayoneerInvoiceUrl("CraftApp Studio Custom B2B Pass", 99)}
+              href={buildPayoneerInvoiceUrl("CraftApp Studio Custom B2B Pass", 99, currency)}
               className="shrink-0 underline text-slate-900 font-medium"
             >
               Request Payoneer USD ACH (XX-1737) Invoice
