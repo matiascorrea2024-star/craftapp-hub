@@ -57,7 +57,29 @@ export const PAYPAL_WEB_URL = "https://www.paypal.com/cgi-bin/webscr";
 export const PAYPAL_RECEIVER_EMAIL = "matiascorrea2024@gmail.com";
 export const PAYPAL_IPN_URL =
   "https://storedoctor.storedoctor-ai.workers.dev/api/paypal-ipn";
+export const STOREDOCTOR_UNLOCK_URL =
+  "https://storedoctor.storedoctor-ai.workers.dev/api/unlock-status";
 export const SUPPORT_EMAIL = "matiascorrea2024@gmail.com";
+export const BUYER_NONCE_STORAGE_KEY = "craftapp_hub_buyer_nonce_v1";
+
+export function getOrCreateBuyerNonce(): string {
+  if (typeof window === "undefined") return "";
+  try {
+    const existing = window.localStorage.getItem(BUYER_NONCE_STORAGE_KEY);
+    if (existing && /^ca_[a-z0-9]{8,32}$/i.test(existing)) {
+      return existing;
+    }
+    const rand =
+      typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+        ? crypto.randomUUID().replace(/-/g, "").slice(0, 16)
+        : Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+    const created = `ca_${rand}`;
+    window.localStorage.setItem(BUYER_NONCE_STORAGE_KEY, created);
+    return created;
+  } catch {
+    return `ca_${Math.random().toString(36).slice(2, 14)}`;
+  }
+}
 
 export function getLocalizedAmount(priceUsd: number, currency: SupportedCurrency): string {
   const meta = CURRENCY_META[currency];
@@ -81,9 +103,14 @@ export function buildPayPalCheckoutUrl(
   priceUsd: number,
   currency: SupportedCurrency = "USD",
   planId = "bundle-365",
-  itemName = `CraftApp Studio Pass ($${priceUsd} USD)`
+  itemName = `CraftApp Studio Pass ($${priceUsd} USD)`,
+  nonce?: string
 ): string {
   const amount = getLocalizedAmount(priceUsd, currency);
+  const cleanNonce = (nonce || "").trim();
+  const returnUrl = cleanNonce
+    ? `${HUB_SITE_URL}?paid=1&nonce=${encodeURIComponent(cleanNonce)}`
+    : `${HUB_SITE_URL}?paid=1`;
   const params = new URLSearchParams({
     cmd: "_xclick",
     business: PAYPAL_RECEIVER_EMAIL,
@@ -91,9 +118,10 @@ export function buildPayPalCheckoutUrl(
     amount,
     currency_code: currency,
     no_shipping: "1",
-    custom: `craftapp-hub|${planId}|craftapp-hub.pages.dev`,
+    rm: "1",
+    custom: `craftapp-hub|${planId}|${cleanNonce || "craftapp-hub.pages.dev"}`,
     notify_url: PAYPAL_IPN_URL,
-    return: `${HUB_SITE_URL}?paid=1`,
+    return: returnUrl,
   });
   return `${PAYPAL_WEB_URL}?${params.toString()}`;
 }

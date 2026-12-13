@@ -36,6 +36,11 @@ describe("CraftApp Hub billing & PayPal IPN routing", () => {
     expect(eurUrl.searchParams.get("custom")).toBe("craftapp-hub|bundle-365|craftapp-hub.pages.dev");
     expect(eurUrl.searchParams.get("return")).toBe("https://craftapp-hub.pages.dev?paid=1");
 
+    const nonceUrl = new URL(buildPayPalCheckoutUrl(99, "USD", "bundle-365", "Bundle", "ca_testnonce99"));
+    expect(nonceUrl.searchParams.get("custom")).toBe("craftapp-hub|bundle-365|ca_testnonce99");
+    expect(nonceUrl.searchParams.get("return")).toBe("https://craftapp-hub.pages.dev?paid=1&nonce=ca_testnonce99");
+    expect(nonceUrl.searchParams.get("rm")).toBe("1");
+
     for (const plan of HUB_PLANS) {
       const parsed = new URL(plan.checkoutUrl);
       expect(parsed.origin + parsed.pathname).toBe("https://www.paypal.com/cgi-bin/webscr");

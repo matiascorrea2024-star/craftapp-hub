@@ -6,6 +6,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   Check,
+  Copy,
   FileText,
   Layers,
   Lock,
@@ -17,10 +18,12 @@ import {
 import {
   HUB_PLANS,
   PAYPAL_RECEIVER_EMAIL,
+  STOREDOCTOR_UNLOCK_URL,
   SUPPORTED_CURRENCIES,
   buildPayPalCheckoutUrl,
   buildPayoneerInvoiceUrl,
   formatLocalizedPrice,
+  getOrCreateBuyerNonce,
   type SupportedCurrency,
 } from "@/config/billing";
 import {
@@ -58,8 +61,15 @@ export function HubClient() {
 
   const [previewTab, setPreviewTab] = useState<HeroPreviewTab>("rate");
   const [currency, setCurrency] = useState<SupportedCurrency>("USD");
+  const [buyerNonce, setBuyerNonce] = useState<string>("");
+  const [unlockStatus, setUnlockStatus] = useState<"idle" | "polling" | "unlocked" | "timeout">("idle");
+  const [issuedKeys, setIssuedKeys] = useState<{ scopecraft?: string; ratecraft?: string } | null>(null);
+  const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
 
   useEffect(() => {
+    const localNonce = getOrCreateBuyerNonce();
+    setBuyerNonce(localNonce);
+
     const sp = new URLSearchParams(window.location.search);
     const t = sp.get("tool");
     const f = sp.get("from");
@@ -71,6 +81,56 @@ export function HubClient() {
     } else if (matched?.key === "audit" || matched?.key === "scope") {
       setPreviewTab("scope");
     }
+
+    const isPaid = sp.get("paid") === "1";
+    const pollNonce = (sp.get("nonce") || "").trim() || (isPaid ? localNonce : "");
+    if (!isPaid || !pollNonce) return;
+
+    let cancelled = false;
+    let attempts = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    setUnlockStatus("polling");
+
+    const poll = async () => {
+      if (cancelled) return;
+      attempts += 1;
+      try {
+        const resp = await fetch(
+          `${STOREDOCTOR_UNLOCK_URL}?nonce=${encodeURIComponent(pollNonce)}&fast=1`
+        );
+        const json = (await resp.json()) as {
+          ok?: boolean;
+          unlocked?: boolean;
+          issuedKeys?: { scopecraft?: string; ratecraft?: string } | null;
+        };
+        if (
+          json?.unlocked &&
+          json?.issuedKeys &&
+          (json.issuedKeys.scopecraft || json.issuedKeys.ratecraft)
+        ) {
+          if (!cancelled) {
+            setIssuedKeys(json.issuedKeys);
+            setUnlockStatus("unlocked");
+          }
+          return;
+        }
+      } catch {
+        // Retry up to 12 times
+      }
+      if (!cancelled) {
+        if (attempts < 12) {
+          timer = setTimeout(poll, 2500);
+        } else {
+          setUnlockStatus("timeout");
+        }
+      }
+    };
+
+    void poll();
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+    };
   }, []);
 
   const rateTool = STUDIO_TOOLS.find((t) => t.key === "rate")!;
@@ -151,6 +211,121 @@ export function HubClient() {
           </div>
         </div>
       </header>
+
+      {unlockStatus !== "idle" && (
+        <div
+          className={`border-b px-4 sm:px-6 py-4 ${
+            unlockStatus === "unlocked"
+              ? "bg-emerald-950 border-emerald-500/40 text-emerald-50"
+              : unlockStatus === "polling"
+                ? "bg-slate-900 border-sky-500/40 text-sky-100"
+                : "bg-amber-950 border-amber-500/40 text-amber-100"
+          }`}
+          role="status"
+          aria-live="polite"
+        >
+          <div className="max-w-[1200px] mx-auto space-y-3">
+            {unlockStatus === "polling" && (
+              <p className="text-xs sm:text-sm font-medium">
+                Verifying your PayPal payment on Cloudflare Edge — issuing your Pro license key(s) automatically...
+              </p>
+            )}
+            {unlockStatus === "unlocked" && issuedKeys && (
+              <div className="space-y-3">
+                <div className="flex items-center gap-2 text-sm font-bold text-emerald-300">
+                  <ShieldCheck className="w-4 h-4 shrink-0" />
+                  <span>Payment Verified — Your Pro License Key(s) Are Ready! Save a copy below and click 1-Click Activate:</span>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {issuedKeys.scopecraft && (
+                    <div className="rounded-xl border border-emerald-400/35 bg-white/[0.06] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div>
+                        <div className="text-[11px] font-mono uppercase tracking-wider text-emerald-300">
+                          ScopeCraft Pro Key
+                        </div>
+                        <code className="font-mono text-sm font-bold text-white">
+                          {issuedKeys.scopecraft}
+                        </code>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            try {
+                              await navigator.clipboard.writeText(issuedKeys.scopecraft!);
+                              setCopiedSlug("scopecraft");
+                              setTimeout(() => setCopiedSlug(null), 2000);
+                            } catch {
+                              // Ignore
+                            }
+                          }}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-white/20 bg-white/10 hover:bg-white/20 text-xs font-semibold text-white"
+                        >
+                          <Copy className="w-3.5 h-3.5" />
+                          <span>{copiedSlug === "scopecraft" ? "Copied!" : "Copy Key"}</span>
+                        </button>
+                        <a
+                          href={`${SCOPECRAFT_SITE_URL}/?activate=${encodeURIComponent(issuedKeys.scopecraft)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-[#031F16] text-xs font-bold"
+                        >
+                          <span>Activate in ScopeCraft</span>
+                          <ArrowUpRight className="w-3.5 h-3.5" />
+                        </a>
+                      </div>
+                    </div>
+                  )}
+                  {issuedKeys.ratecraft && (
+                    <div className="rounded-xl border border-emerald-400/35 bg-white/[0.06] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div>
+                        <div className="text-[11px] font-mono uppercase tracking-wider text-emerald-300">
+                          RateCraft Pro Key
+                        </div>
+                        <code className="font-mono text-sm font-bold text-white">
+                          {issuedKeys.ratecraft}
+                        </code>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            try {
+                              await navigator.clipboard.writeText(issuedKeys.ratecraft!);
+                              setCopiedSlug("ratecraft");
+                              setTimeout(() => setCopiedSlug(null), 2000);
+                            } catch {
+                              // Ignore
+                            }
+                          }}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-white/20 bg-white/10 hover:bg-white/20 text-xs font-semibold text-white"
+                        >
+                          <Copy className="w-3.5 h-3.5" />
+                          <span>{copiedSlug === "ratecraft" ? "Copied!" : "Copy Key"}</span>
+                        </button>
+                        <a
+                          href={`${RATECRAFT_SITE_URL}/?activate=${encodeURIComponent(issuedKeys.ratecraft)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-[#031F16] text-xs font-bold"
+                        >
+                          <span>Activate in RateCraft</span>
+                          <ArrowUpRight className="w-3.5 h-3.5" />
+                        </a>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+            {unlockStatus === "timeout" && (
+              <p className="text-xs sm:text-sm font-medium">
+                PayPal IPN confirmation is still settling. Refresh this page in 15 seconds or email {PAYPAL_RECEIVER_EMAIL} with your transaction ID for immediate delivery.
+              </p>
+            )}
+          </div>
+        </div>
+      )}
 
       <main className="flex-1">
         {/* Executive Obsidian Hero Stage */}
@@ -831,7 +1006,7 @@ export function HubClient() {
 
               <div className="mt-7 pt-5 border-t border-white/10 space-y-2.5">
                 <a
-                  href={buildPayPalCheckoutUrl(bundlePlan.priceUsd, currency, bundlePlan.id, bundlePlan.name)}
+                  href={buildPayPalCheckoutUrl(bundlePlan.priceUsd, currency, bundlePlan.id, bundlePlan.name, buyerNonce || undefined)}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() =>
@@ -893,7 +1068,7 @@ export function HubClient() {
 
                   <div className="sm:w-56 shrink-0 space-y-2">
                     <a
-                      href={buildPayPalCheckoutUrl(plan.priceUsd, currency, plan.id, plan.name)}
+                      href={buildPayPalCheckoutUrl(plan.priceUsd, currency, plan.id, plan.name, buyerNonce || undefined)}
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => handleCheckoutClick(plan.id, plan.priceUsd)}
